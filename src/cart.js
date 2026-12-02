@@ -9,8 +9,8 @@ export class ShoppingCart {
       throw new Error('Product not found');
     }
 
-    if (quantity <= 0) {
-      throw new Error('Quantity must be greater than 0');
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error('Quantity must be a positive integer');
     }
 
     if (quantity > product.quantityAvailable) {
@@ -67,10 +67,8 @@ export class ShoppingCart {
     }
 
     const total = this.getTotal();
-    const updatedProducts = [];
-
-    // Reduce quantities and validate
-    for (const cartItem of this.items) {
+    // Validate the entire cart before changing any inventory.
+    const purchases = this.items.map(cartItem => {
       const product = products.find(p => p.id === cartItem.productId);
       if (!product) {
         throw new Error(`Product ${cartItem.productId} not found in inventory`);
@@ -80,9 +78,13 @@ export class ShoppingCart {
         throw new Error(`Insufficient stock for ${product.name}`);
       }
 
-      product.quantityAvailable -= cartItem.quantity;
-      updatedProducts.push(product);
-    }
+      return { product, quantity: cartItem.quantity };
+    });
+
+    const updatedProducts = purchases.map(({ product, quantity }) => {
+      product.quantityAvailable -= quantity;
+      return product;
+    });
 
     this.clear();
     return {

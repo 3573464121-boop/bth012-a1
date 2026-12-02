@@ -86,14 +86,24 @@ describe('ShoppingCart', () => {
     it('should throw error when quantity is 0', () => {
       const product = products[0]
       expect(() => cart.addItem(product, 0)).toThrow(
-        'Quantity must be greater than 0'
+        'Quantity must be a positive integer'
       )
     })
 
     it('should throw error when quantity is negative', () => {
       const product = products[0]
       expect(() => cart.addItem(product, -5)).toThrow(
-        'Quantity must be greater than 0'
+        'Quantity must be a positive integer'
+      )
+    })
+
+    it('should reject non-integer and invalid quantities', () => {
+      const product = products[0]
+      expect(() => cart.addItem(product, 1.5)).toThrow(
+        'Quantity must be a positive integer'
+      )
+      expect(() => cart.addItem(product, Number.NaN)).toThrow(
+        'Quantity must be a positive integer'
       )
     })
 
@@ -246,6 +256,17 @@ describe('ShoppingCart', () => {
       expect(() => cart.checkout(products)).toThrow(
         'Insufficient stock for'
       )
+    })
+
+    it('should not change any stock if checkout validation fails', () => {
+      cart.addItem(products[0], 1)
+      cart.addItem(products[1], 2)
+      products[1].quantityAvailable = 1
+
+      expect(() => cart.checkout(products)).toThrow()
+      expect(products[0].quantityAvailable).toBe(5)
+      expect(products[1].quantityAvailable).toBe(1)
+      expect(cart.isEmpty()).toBe(false)
     })
 
     it('should handle multiple different items checkout correctly', () => {

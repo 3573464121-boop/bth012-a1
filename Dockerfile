@@ -1,5 +1,5 @@
-# Use the official Node.js image
-FROM public.ecr.aws/docker/library/node:23
+# Use the official Node.js LTS image
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
